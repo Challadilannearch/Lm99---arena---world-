@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LM 99 ARENA WORLD</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px 10px;background:#10243d;border-bottom:2px solid #20cfff}
+h1{color:#20cfff;font-size:27px}
+main{max-width:650px;margin:auto;padding:18px}
+h2{color:#20cfff}
+p{line-height:1.5;color:#cbd9e9}
+button{width:100%;padding:15px;margin:7px 0;border:0;border-radius:10px;background:#087cff;color:white;font-size:16px;font-weight:bold}
+.panel{background:#10243d;padding:18px;border-radius:14px;margin:15px 0}
+input,select{width:100%;padding:13px;margin:7px 0 15px;border-radius:8px;border:1px solid #45617e;background:#071426;color:white;font-size:16px}
+label{display:block;font-weight:bold}
+.hidden{display:none}
+.success{color:#39d99a}
+table{width:100%;font-size:12px;border-collapse:collapse}
+td,th{padding:7px;border-bottom:1px solid #45617e;text-align:left}
+</style>
+</head>
+<body>
+<header>
+<h1>LM 99 ARENA WORLD</h1>
+<p>Bienvenue dans notre communauté de joueurs !</p>
+</header>
+<main>
+<div class="panel">
+<h2>Rejoins l'arène !</h2>
+<p>Inscris-toi et retrouve les autres joueurs.</p>
+<button onclick="show('register')">INSCRIPTION JOUEUR</button>
+<button onclick="show('admin')">CONNEXION ADMIN</button>
+</div>
+
+<div class="panel" id="register">
+<h2>Inscription joueur</h2>
+<form id="form">
+<label>Nom du joueur</label>
+<input id="name" required placeholder="Ton nom">
+<label>Numéro de téléphone</label>
+<input id="phone" type="tel" required placeholder="Ton numéro">
+<label>Jeu préféré</label>
+<select id="game" required>
+<option value="">Choisir un jeu</option>
+<option>Dream League Soccer 2027</option>
+<option>FC Mobile</option>
+<option>Football 2027</option>
+<option>Free Fire</option>
+<option>Call of Duty</option>
+</select>
+<button type="submit">ENVOYER MON INSCRIPTION</button>
+</form>
+<p id="message"></p>
+</div>
+
+<div class="panel hidden" id="admin">
+<h2>Espace administrateur</h2>
+<label>Mot de passe</label>
+<input id="password" type="password" placeholder="Mot de passe admin">
+<button onclick="login()">SE CONNECTER</button>
+<p id="adminMessage"></p>
+<div id="dashboard" class="hidden">
+<h2>Liste des joueurs</h2>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>Nom</th><th>Téléphone</th><th>Jeu</th></tr></thead>
+<tbody id="players"></tbody>
+</table>
+</div>
+<button onclick="logout()">DÉCONNEXION</button>
+</div>
+</div>
+
+<div class="panel">
+<h2>Nos jeux</h2>
+<p>⚽ Dream League Soccer 2027</p>
+<p>🏆 FC Mobile</p>
+<p>⚽ Football 2027</p>
+<p>🔥 Free Fire</p>
+<p>🎯 Call of Duty</p>
+</div>
+<p style="text-align:center">© LM 99 ARENA WORLD</p>
+</main>
+<script>
+const KEY="lm99_players";
+function show(id){
+document.getElementById("register").classList.add("hidden");
+document.getElementById("admin").classList.add("hidden");
+document.getElementById(id).classList.remove("hidden");
+}
+document.getElementById("form").addEventListener("submit",function(e){
+e.preventDefault();
+let list=JSON.parse(localStorage.getItem(KEY)||"[]");
+list.push({
+name:document.getElementById("name").value,
+phone:document.getElementById("phone").value,
+game:document.getElementById("game").value
+});
+localStorage.setItem(KEY,JSON.stringify(list));
+this.reset();
+document.getElementById("message").innerHTML="Inscription enregistrée sur cet appareil !";
+document.getElementById("message").className="success";
+});
+function login(){
+if(document.getElementById("password").value==="LM99-Admin-2026"){
+document.getElementById("dashboard").classList.remove("hidden");
+document.getElementById("adminMessage").innerHTML="";
+let list=JSON.parse(localStorage.getItem(KEY)||"[]");
+document.getElementById("players").innerHTML=list.map(p=>
+"<tr><td>"+safe(p.name)+"</td><td>"+safe(p.phone)+"</td><td>"+safe(p.game)+"</td></tr>"
+).join("")||"<tr><td colspan='3'>Aucun joueur inscrit</td></tr>";
+}else{
+document.getElementById("adminMessage").innerHTML="Mot de passe incorrect.";
+}
+}
+function safe(s){
+return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function logout(){
+document.getElementById("dashboard").classList.add("hidden");
+document.getElementById("password").value="";
+}
+</script>
+</body>
+</html>
